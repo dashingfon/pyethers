@@ -1,0 +1,14 @@
+[tool.poetry]
+name = "pyethers"
+version = "0.1.0"
+description = "a package like ethers for interacting with ethereum from python. built on top of web3.py and foundry"
+authors = ["Mfon Nwa <mfonnwa@gmail.com>"]
+readme = "README.md"
+
+[tool.poetry.dependencies]
+python = "^3.11"
+
+
+[build-system]
+requires = ["poetry-core"]
+build-backend = "poetry.core.masonry.api"
