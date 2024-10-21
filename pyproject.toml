@@ -1,12 +1,18 @@
 [tool.poetry]
-name = "pyethers"
+name = "pyether"
 version = "0.1.0"
 description = "a package like ethers for interacting with ethereum from python. built on top of web3.py and foundry"
 authors = ["Mfon Nwa <mfonnwa@gmail.com>"]
 readme = "README.md"
+packages = [
+  {include = "pyether"},
+  {include = "pyether/py.typed"},
+]
 
 [tool.poetry.dependencies]
 python = "^3.11"
+web3 = "^7.4.0"
+python-dotenv = "^1.0.1"
 
 
 [build-system]
