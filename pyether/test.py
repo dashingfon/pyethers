@@ -16,9 +16,11 @@ from web3.contract.contract import Contract as Web3Contract
 
 load_dotenv()
 
+
 class Chain:
     def __init__(self, rpc_url: str):
         self.rpc_url = rpc_url
+
 
 class Contract:
     def __init__(self, chain: Chain, abi: list[dict], address: str):
@@ -31,10 +33,11 @@ def get_w3(url: str = "http://127.0.0.1:8545/") -> Web3:
     w3 = Web3(Web3.HTTPProvider(url))
     return w3
 
+
 def read(token: Contract, func_name: str, *args):
     w3 = get_w3(url=token.chain.rpc_url)
     # contract: Web3Contract = w3.eth.contract(abi=token.abi, address=token.checksum)  # type: ignore
-    contract: Web3Contract = w3.eth.contract(abi=token.abi, address=token.address)  # type: ignore
+    contract = w3.eth.contract(abi=token.abi, address=token.address)  # type: ignore
     contract_function = contract.functions[func_name]
 
     return contract_function(*args).call()
@@ -99,5 +102,12 @@ if __name__ == "__main__":
 
     val = read(contract, "balanceOf", "0xC416De63E0fcA9b9d995BB58595b7E10FbB40578")
     print(val)
-    tx = call(contract, "Alpha", "mint", True, account=Web3.to_checksum_address("0xc6f2FeF5bbcDBDc284b1657db01c202B76513aB1"), amount=int(100e20))
+    tx = call(
+        contract,
+        "Alpha",
+        "mint",
+        True,
+        account=Web3.to_checksum_address("0xc6f2FeF5bbcDBDc284b1657db01c202B76513aB1"),
+        amount=int(100e20),
+    )
     print(tx)
