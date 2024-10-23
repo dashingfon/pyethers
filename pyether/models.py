@@ -1,4 +1,4 @@
-from typing import Any, Protocol, TypedDict, Optional
+from typing import Any, TypedDict, Optional, NotRequired
 from collections.abc import Callable
 from pathlib import PurePath
 
@@ -6,27 +6,24 @@ from pathlib import PurePath
 # import contract from web3
 
 # from hexbytes import HexBytes
-# import Web3
+from web3 import Web3
+
 
 class ContractInfo(TypedDict):
-    abi: list[dict]
+    abi: NotRequired[list[dict]]
+    address: str | bytes
+    build_path: NotRequired[str | PurePath]
 
 
-
-class AccountProtocol(Protocol):
-
-    def address(self) -> str: ...
-
-    def chainid(self) -> int: ...
-
-    def sign_transaction(self): ...
-
-    def sign_message(self, signable_message, private_key): ...
+class AccountInfo(TypedDict):
+    address: str
+    chainId: int
 
 
-def deploy(): ...
+def build_contract_abi_from_foundry_build(path: str | PurePath) -> list[dict]: ...  # type: ignore
 
-def build_contract():
+
+def deploy(self, *args, caller: AccountInfo, wait: bool = True) -> Any:
     ...
 
 
@@ -36,13 +33,13 @@ class Call:
         self.contract = contract
         self.func = func_name
 
-    def __call__(self, *args, caller: AccountProtocol, wait: bool = True):
+    def __call__(self, *args, caller: AccountInfo, wait: bool = True) -> Any:
         pass
 
 
 class Read:
 
-    def __init__(self, contract: ContractInfo, func_name: str) -> None:
+    def __init__(self, contract: ContractInfo, func_name: str):
         self.contract = contract
         self.func = func_name
 
@@ -56,29 +53,44 @@ class Event:
         self.contract = contract
         self.func = func_name
 
-    def __call__(self):
+    def __call__(self) -> Any:
         pass
 
 
 class Account:
-    __alias: str
+    url: str
     __key: str
-    __url: str
+    __address: str
+    __alias: str
 
+    @property
+    def key(self) -> str:
+        return self.__key
+
+    @property
     def address(self) -> str:
-        return ""
+        return self.__address
 
+    @property
+    def alias(self):
+        return self.__alias
+
+    @property
     def chainid(self) -> int:
+        # fetch the chainId from web3
         return 0
 
-    def load(self, alias: str, path: Optional[str | PurePath] = None) -> str:
+    def load(self, alias: str, path: Optional[str | PurePath] = None):
+        ...
         # request password
-        return ""
-    
-    def save(self, alias: str, key: str, path: Optional[str | PurePath] = None) -> str:
+        # if correct:
+        #     set the key and address, alias and chainId
+
+    def save(self, alias: str, key: str, path: Optional[str | PurePath] = None) -> None:
+        ...
         # request password
         # request password again and check if its the same with the first
-        return ""
+        # encrypt and save to file
 
     def sign_message(self): ...
 
@@ -86,16 +98,25 @@ class Account:
 
     def sign_transaction(self): ...
 
+    @classmethod
+    def from_info(cls, info: AccountInfo) -> "Account":  # type: ignore
+        ...
 
     def __init__(self, alias: str, url: str):
-        self.chain = ""
         self.url = url
+        self.__alias = alias
+
+    def __repr__(self):
+        pass
+
+
+class Deployment: ...
+
+
+class Events: ...
 
 
 class Contract:
-    __abi: str
-    __address: str
-    __build_path: str
 
     def __init__(
         self,
@@ -104,33 +125,35 @@ class Contract:
         abi: Optional[list[dict]] = None,
     ) -> None:
         if (address is None) and (build_path is None):
-            raise ValueError("address and build_path cannot be None")
+            raise ValueError("address and build_path cannot both be None")
 
         if (build_path is None) and (abi is None):
-            raise ValueError("build_path and abi cannot be None")
+            raise ValueError("build_path and abi cannot both be None")
 
-        self.address_lower = address
-        if address is not None:
-            # Web3.to_checksum_address(self.address_lower)
-            self.address_lower = address.lower()
+        if address:
+            self.__address = Web3.to_checksum_address(address)
 
-        self.interface = abi
-        self.build_path = build_path
+        self.__build_path = build_path
+        self.__abi = abi
+        if (abi is None) and build_path:
+            self.__abi = build_contract_abi_from_foundry_build(build_path)
 
-    # def address(self) -> str:
-    #     if self.address_lower is None:
-    #         return ""
-    #     return Web3.to_checksum_address(self.address_lower)
+    def __getattr__(self, arg) -> Callable[[Any], Any] | None:
+        ...
+        # check and tell the user if to call the deploy first
 
-    # def abi(self) -> list[dict]:
-    #     if self.build_path is not None:
-    #         return Contract.getABI(self.build_path)
-    #     return self.interface
+    def __repr__(self) -> str:
+        return f"Contract(address={self.__address}, build_path={self.__build_path})"
 
-    def constructor(self, *args, caller: AccountProtocol, save: bool = False):
+    # check the difference and interaction of class method and __getattr__
+    # this infleunces if the from_info method can be implemented
+
+    # optionally use a descriptor for this
+    @classmethod
+    def deploy(self, *args, caller: AccountInfo, save: bool = False) -> Any:
         ...
         # check if its already deployed
-        # if deployed return the address
 
-    def __getattr__(self, arg) -> Callable[[Any], Any] | None: ...
-
+        # if deployed
+        # self.__abi = abi
+        # self.__address = address
