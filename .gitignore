@@ -1,9 +1,16 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
 # environment
 
 .venv/
 workspace.bat
 .mypy_cache
-__pycache__/
 .env
 
 # testing
