@@ -1,20 +1,23 @@
-[tool.poetry]
+[project]
 name = "pyether"
 version = "0.1.0"
 description = "a package like ethers for interacting with ethereum from python. built on top of web3.py and foundry"
-authors = ["Mfon Nwa <mfonnwa@gmail.com>"]
+authors = [
+	{ name = "Mfon Stephen Nwa", email = "mfonnwa@gmail.com" }
+]
 readme = "README.md"
-packages = [
-  {include = "pyether"},
-  {include = "pyether/py.typed"},
+
+requires-python = ">=3.12.0"
+dependencies = [
+    "hexbytes>=1.3.1",
+    "python-dotenv>=1.1.0",
+    "web3>=7.12.0",
 ]
 
-[tool.poetry.dependencies]
-python = "^3.11"
-web3 = "^7.4.0"
-python-dotenv = "^1.0.1"
-
+[project.scripts]
+pyethers = "pyethers:main"
 
 [build-system]
-requires = ["poetry-core"]
-build-backend = "poetry.core.masonry.api"
+requires = ["uv_build>=0.9.23,<0.10.0"]
+build-backend = "uv_build"
+

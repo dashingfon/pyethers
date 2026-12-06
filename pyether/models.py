@@ -18,10 +18,14 @@ class ContractInfo(TypedDict):
 class AccountInfo(TypedDict):
     address: str
     chainId: int
+    url: str
 
 
 def build_contract_abi_from_foundry_build(path: str | PurePath) -> list[dict]: ...  # type: ignore
 
+
+def get_contract_args():
+    ...
 
 def deploy(self, *args, caller: AccountInfo, wait: bool = True) -> Any:
     ...
@@ -34,7 +38,30 @@ class Call:
         self.func = func_name
 
     def __call__(self, *args, caller: AccountInfo, wait: bool = True) -> Any:
-        pass
+        account = Account.from_info(caller)
+        w3 = Web3(Web3.HTTPProvider(account.url))
+        key = account.key
+        user = w3.eth.account.from_key(key)
+        contract = w3.eth.contract(abi=self.contract["abi"], address=self.contract["address"])
+
+        contract_args = get_contract_args(self.contract["abi"], self.func, *args)
+        contract_function = contract.functions[self.func]
+        contract_tx = contract_function(*contract_args).build_transaction(
+            {
+                "gasPrice": w3.eth.gas_price,
+                "chainId": w3.eth.chain_id,
+                "from": account.address,
+                "nonce": w3.eth.get_transaction_count(user.address),
+            }
+        )
+        signed_contract_tx = w3.eth.account.sign_transaction(
+            contract_tx, private_key=key
+        )
+        tx_hash = w3.eth.send_raw_transaction(signed_contract_tx.raw_transaction)
+        if wait:
+            w3.eth.wait_for_transaction_receipt(tx_hash)
+        return tx_hash.hex()
+        
 
 
 class Read:
@@ -43,8 +70,13 @@ class Read:
         self.contract = contract
         self.func = func_name
 
-    def __call__(self, *args, wait: bool = True) -> Any:
-        pass
+    def __call__(self, *args, caller: AccountInfo, wait: bool = True) -> Any:
+        w3 = Web3(Web3.HTTPProvider(caller["url"]))
+        # contract: Web3Contract = w3.eth.contract(abi=token.abi, address=token.checksum)  # type: ignore
+        contract = w3.eth.contract(abi=token.abi, address=token.address)  # type: ignore
+        contract_function = contract.functions[self.func]
+
+        return contract_function(*args).call()
 
 
 class Event:
